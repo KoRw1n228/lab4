@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  mongo_db:
+    image: mongo:latest
+    container_name: mongodb_library
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongo_admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: books_db
+    ports:
+      - "27017:27107"
+    volumes:
+      - mongo_data:/data/db
+
+  web_app:
+    build: .
+    container_name: fastapi_app
+    ports:
+      - "8000:8000"
+    environment:
+      # Формат: mongodb://user:password@host:port
+      MONGO_URL: mongodb://mongo_admin:password@mongo_db:27017
+    depends_on:
+      - mongo_db
+
+volumes:
+  mongo_data:
